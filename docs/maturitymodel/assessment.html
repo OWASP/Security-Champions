@@ -1532,7 +1532,7 @@
         <div style="display:flex;align-items:center;justify-content:space-between">
           <div>
             <div style="font-size:12px;font-weight:600;color:var(--text)">Maturity Model</div>
-            <div style="font-size:10px;color:var(--text-muted)">Self-assessment tool · v0.2</div>
+            <div style="font-size:10px;color:var(--text-muted)">Self-assessment tool · v0.3</div>
           </div>
           <button class="theme-toggle-btn" id="theme-toggle" onclick="toggleTheme()"
             title="Toggle light/dark mode">☀️</button>
@@ -1736,7 +1736,7 @@
             </div>
           </div>
           <button class="btn-start" onclick="startAssessment()">Start assessment →</button>
-          <a href="index.html" target="_blank"
+          <a href="model.html" target="_blank"
             style="display:block;text-align:center;margin-top:12px;font-size:13px;color:var(--blue);text-decoration:none;font-weight:500">🗂
             View full maturity model grid →</a>
         </div>
@@ -4343,7 +4343,7 @@
                   id="select-all-btn">☐ Select all</button>
                 <button id="export-steps-btn" onclick="exportNextStepsXLS()"
                   style="display:none;align-items:center;gap:5px;padding:5px 12px;background:var(--blue);color:white;border:none;border-radius:var(--radius-sm);font-size:12px;font-weight:600;cursor:pointer">⬇
-                  Export .xls (<span id="selected-count">0</span>)</button>
+                  Export .csv (<span id="selected-count">0</span>)</button>
               </div>
             </div>
             <p style="font-size:13px;color:var(--text-muted);margin-bottom:1rem;">Click any item to see details. Check
@@ -5136,6 +5136,7 @@
     }
 
     function startAssessment() {
+      localStorage.setItem('sc-started', 'true');
       showPage('pg-sf');
       openNavSection('sf');
     }
@@ -5637,7 +5638,7 @@ ${actSection(noneQs, '✕ Not Implemented', '#dc2626')}
 ${actSection(partialQs, '◑ Partially Implemented', '#d97706')}
 ${actSection(fullQs, '✓ Fully Implemented', '#16a34a')}
 <div class="footer">
-  <span>OWASP Security Champions Maturity Model v0.2 — securitychampions.owasp.org</span>
+  <span>OWASP Security Champions Maturity Model v0.3 — securitychampions.owasp.org</span>
   <span>${date}</span>
 </div>
 <script>window.onload=function(){window.print();}<\/script>
@@ -6075,7 +6076,7 @@ ${actSection(fullQs, '✓ Fully Implemented', '#16a34a')}
     function openModelView() {
       // Persist answers so the model view can read them
       localStorage.setItem('sc-assessment-results', JSON.stringify(answers));
-      window.open('index.html', '_blank');
+      window.open('model.html', '_blank');
     }
 
     function editAssessment() {
@@ -6131,6 +6132,7 @@ ${actSection(fullQs, '✓ Fully Implemented', '#16a34a')}
     function resetApp() {
       Object.keys(answers).forEach(k => delete answers[k]);
       localStorage.removeItem('sc-assessment-results');
+      localStorage.removeItem('sc-started');
       selectedItems.clear();
       updateRoadmapBtn();
       if (radarChartInstance) { radarChartInstance.destroy(); radarChartInstance = null; }
@@ -6139,6 +6141,23 @@ ${actSection(fullQs, '✓ Fully Implemented', '#16a34a')}
       updateProgress();
       showPage('pg-welcome');
     }
+    document.addEventListener('DOMContentLoaded', () => {
+      // Determine start behavior: show welcome message or load the answers
+      const value = localStorage.getItem('sc-started');
+      if (!value) {
+        showPage('pg-welcome');
+      } else {
+        showPage('pg-sf');
+        
+        const results = JSON.parse(
+          localStorage.getItem('sc-assessment-results') || '{}'
+        );
+
+        Object.entries(results).forEach(([questionId, status]) => {
+          setAnswer(questionId, status);
+        });
+      }
+    });
   </script>
 
 
